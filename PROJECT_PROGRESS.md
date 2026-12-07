@@ -1,38 +1,71 @@
 # Project Progress – Groupe iKi PFE
 
-**Last updated:** 2026-12-06  
-**Current phase:** Local environment inspection / project bootstrap not yet verified.
+**Last updated:** 2026-12-07  
+**Current phase:** Phase 0 complete and pushed. Phase 1 (requirements and documentation) not yet started.
 
 ## Confirmed decisions
 - [x] Windows 11
 - [x] Local-first development; final deployment to Groupe iKi institutional server
 - [x] Project path `C:\PFE\Groupe-iKi`
-- [x] VS Code
-- [x] PostgreSQL is installed locally (version/service/connection still to inspect)
-- [x] Python intended: latest stable compatible version (actual installed version not yet verified)
+- [x] VS Code 1.149.0
+- [x] PostgreSQL installed locally: 18.7, service `postgresql-x64-18`, local connection verified
+- [x] Python 3.13.2, pip 26.3
+- [x] Django 5.2.20 installed in `C:\PFE\Groupe-iKi\.venv`
+- [x] Git 2.56.0.windows.2
 - [x] Django backend
 - [x] Django Templates + vanilla JavaScript + Tailwind/custom CSS
-- [x] Git + public GitHub repository
+- [x] Git + public GitHub repository, `main` branch
 - [x] MIT License
 - [x] Web application + PWA
-- [x] French and Arabic only; French default
-- [x] Official Groupe iKi visual identity
+- [x] French and Arabic only; French default; complete RTL support
+- [x] Official Groupe iKi visual identity (assets not supplied; do not invent colors, fonts, or logo)
 - [x] No free-hosting provider approved; hosting investigation deferred until institution server inspection
 
+## Phase 0 – verified results (2026-12-07)
+
+**Repository safety**
+- Full backup created and verified at `C:/PFE/Groupe-iKi-backup-20261207-154156` (`BACKUP_VERIFY_OK`). The original SHA-1 Git metadata is preserved at `C:/PFE/Groupe-iKi-backup-20261207-154156/.git-original`. The original local repository had zero commits and zero objects, so nothing was lost.
+- New local repository initialized with `git init -b main --object-format=sha256`, matching the remote object format. The previous fetch failure `fatal: mismatched algorithms: client sha1; server sha256` is resolved.
+- Remote history preserved in full: `origin/main` was `01d4274` with parent `5b30372`. No remote commit was rewritten, deleted, or replaced.
+- Push completed successfully: `01d4274..0b1b4d4  main -> main`. Local `main` now tracks `origin/main`, and `git ls-remote origin refs/heads/main` returns `0b1b4d4ca269ad835d76e42ec330cc91531f087f9484738cdd5419ed152cfd5d`.
+- Commit `0b1b4d4 chore: add repository safety ignore rules` is the only change added on top of the original history.
+
+**`.gitignore`**
+- Existing rules were kept unchanged. Added: `.claude/`, `/MASTER PROMPT*.txt`, `/PROMET CHAT.txt`.
+- Ignored and kept local only: `.venv/`, `.claude/`, `MASTER PROMPT – GROUPE iKi SMART SCHOOL MANAGEMENT SYSTEM.txt`, `PROMET CHAT.txt`, plus `.env*`, `db.sqlite3`, `media/`, `staticfiles/`, logs, and backup extensions.
+- Tracked files (15): `.gitignore`, `AGENT_INSTRUCTIONS.md`, `LICENSE`, `PROJECT_MASTER_SPEC.md`, `PROJECT_PROGRESS.md`, `README.md`, `Skills/Groupe-iki`, and the 8 specialist skill files.
+
+**Verification**
+- `git status --short --branch` → `## main...origin/main` (clean).
+- `git fsck --full` → no errors.
+- Secret scan over tracked files → no private keys, credentials, database URLs with credentials, or API keys found.
+- Line endings: remote blobs are LF; a Windows clone checked out CRLF because of global `core.autocrlf=true`. Content is identical after ignoring trailing CR, so no line-ending normalization commit was made.
+- Authentication used Git Credential Manager device-code flow; no credentials were stored in the repository or in documentation.
+
 ## Verified implementation status
-No application feature should be marked implemented based solely on this specification. Inspect repository and local environment before updating this section.
+No application feature has been implemented. There is no Django project, `manage.py`, app code, migration, or project database. Only documentation and repository safety work exists so far.
 
 ## Immediate next steps
-1. Inspect `python --version`, `where python`.
-2. Inspect `git --version`, `where git`.
-3. Inspect PostgreSQL version and service status (`psql --version`, Windows Services); do not change configuration yet.
-4. Inspect VS Code terminal and current folder.
-5. Inspect whether `C:\PFE\Groupe-iKi` already contains files; never overwrite existing work.
-6. Record results, then prepare a minimal project bootstrap plan.
-7. Initialize Git only after confirming folder contents and repository state.
-8. Add `.gitignore`, `.env.example`, README, MIT license, and dependency lock/pinning strategy.
-9. Create Django project and connect to local PostgreSQL.
-10. Add automated smoke tests before implementing business modules.
+1. Phase 1: confirm the approved scope from `PROJECT_MASTER_SPEC.md` and list unresolved decisions without inventing answers.
+2. Present Phase 1 results to the user and wait for confirmation.
+3. Phase 2: document Django project structure, apps, PostgreSQL schema, relationships, constraints, permissions matrix, and server-side branch isolation — documentation only, no code.
+4. Present Phase 2 architecture for review. Do not start Phase 3 Django foundation until Phase 1 and Phase 2 are reviewed.
+
+## Open decisions (do not invent answers)
+1. Official complete list of Groupe iKi branches.
+2. Whether Branch Admin may create branches, and by what mechanism.
+3. Whether Branch Admin may edit, disable, or delete branches.
+4. Institution server OS, capacity, and access arrangements.
+5. Domain, DNS, HTTPS certificate, and deployment permissions.
+6. Persistent production file storage location.
+7. Backup encryption, retention policy, and key custody.
+8. Mechanism by which backups reach the director's computer.
+9. Official brand colors, fonts, and assets.
+10. Email, SMS, and push notification providers.
+11. Payment reminder schedule (reminders only — no financial management).
+12. Detailed scope of aggregate reports and archives.
+13. Privacy and legal approvals required before using real student data.
 
 ## Change log
 - 2026-12-06: Created initial project knowledge baseline from requirements discussed with user.
+- 2026-12-07: Completed and verified Phase 0 repository safety work; aligned local SHA-256 repository with GitHub, preserved original history and backup, hardened `.gitignore`, and pushed commit `0b1b4d4`. Recorded verified environment versions and open decisions.
