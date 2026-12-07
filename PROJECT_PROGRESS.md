@@ -1,7 +1,7 @@
 # Project Progress – Groupe iKi PFE
 
 **Last updated:** 2026-12-07  
-**Current phase:** Phase 0 complete and pushed. Phase 1 (requirements and documentation) complete, awaiting user confirmation. Phase 2 not started.
+**Current phase:** Phase 0 and Phase 1 complete and pushed. Phase 2 architecture documented in `PROJECT_ARCHITECTURE.md` and awaiting user review. Phase 3 not started.
 
 ## Confirmed decisions
 - [x] Windows 11
@@ -64,14 +64,27 @@ Scope confirmed from the approved baseline:
 
 Resolved during Phase 0 and no longer OPEN: installed tool versions and local/remote Git alignment. No application code was written in Phase 1.
 
+## Phase 2 – proposed architecture (2026-12-07)
+
+Documented in `PROJECT_ARCHITECTURE.md`. Status: **PROPOSED**, awaiting review; no code, model, or migration exists.
+
+- 15 Django apps with an acyclic dependency graph: `core`, `branches`, `accounts`, `academics`, `students`, `teachers`, `grades`, `attendance`, `exams`, `timetable`, `communication`, `audit`, `reporting`, `backups`, `dashboard`.
+- Custom `User` with four roles and `branch` scope; three-layer branch isolation (queryset, service predicates, scoped views) plus direct `branch_id` columns and tests.
+- Full entity list and constraints: unique matricule, one enrollment per student/year, one attendance session per class/day, one record per student/session, unique grade sheet per class/subject/period, unique grade per assessment/student.
+- PostgreSQL `btree_gist` exclusion constraints for exam/timetable room/teacher/class overlaps.
+- Grade workflow state machine, attendance workflow, backup queue/retry design, and a 11-step migration order.
+- Permissions matrix for all four roles; no ranking, payment status, or financial model anywhere.
+- Six architecture assumptions (A1–A6) are explicitly labelled as proposals to confirm.
+- Acceptance criteria for Phase 2 are listed in the document.
+
 ## Verified implementation status
 No application feature has been implemented. There is no Django project, `manage.py`, app code, migration, or project database. Only documentation and repository safety work exists so far.
 
 ## Immediate next steps
-1. Phase 1: confirm the approved scope from `PROJECT_MASTER_SPEC.md` and list unresolved decisions without inventing answers.
-2. Present Phase 1 results to the user and wait for confirmation.
-3. Phase 2: document Django project structure, apps, PostgreSQL schema, relationships, constraints, permissions matrix, and server-side branch isolation — documentation only, no code.
-4. Present Phase 2 architecture for review. Do not start Phase 3 Django foundation until Phase 1 and Phase 2 are reviewed.
+1. User reviews `PROJECT_ARCHITECTURE.md`, especially assumptions A1–A6 and the permissions matrix.
+2. Confirm or adjust the assumptions that affect the data model, starting with A1 (institution-wide year/period/level).
+3. After approval, Phase 3: create the Django project, configure PostgreSQL and `.env.example`, security settings, and initial `branches`/`accounts` migrations.
+4. Do not implement business modules until Phase 3 is verified.
 
 ## Open decisions (do not invent answers)
 1. Official complete list of Groupe iKi branches.
@@ -93,3 +106,4 @@ No application feature has been implemented. There is no Django project, `manage
 - 2026-12-06: Created initial project knowledge baseline from requirements discussed with user.
 - 2026-12-07: Completed and verified Phase 0 repository safety work; aligned local SHA-256 repository with GitHub, preserved original history and backup, hardened `.gitignore`, and pushed commit `0b1b4d4`. Recorded verified environment versions and open decisions.
 - 2026-12-07: Phase 1 requirements confirmation; read the master specification, agent instructions, progress tracker, and all 8 skill files. Recorded the approved scope and expanded the OPEN list to 14 items.
+- 2026-12-07: Phase 2 architecture proposed in `PROJECT_ARCHITECTURE.md` (app map, ERD, constraints, permissions matrix, route map, workflows, migration plan, acceptance criteria, assumptions A1–A6). No code created.
