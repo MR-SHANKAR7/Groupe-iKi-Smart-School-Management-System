@@ -1,7 +1,7 @@
 # Project Progress – Groupe iKi PFE
 
 **Last updated:** 2026-12-07  
-**Current phase:** Phase 0 and Phase 1 complete and pushed. Phase 2 architecture documented in `PROJECT_ARCHITECTURE.md` and awaiting user review. Phase 3 not started.
+**Current phase:** Phase 0, Phase 1, and Phase 2 are complete; Phase 2 architecture is approved. Phase 3 foundation is implemented and verified: Django skeleton, settings, `.env.example`, `core`/`branches`/`accounts` apps, and initial migrations applied to local PostgreSQL `iki_school_dev`, with 16 tests passing on PostgreSQL. Nothing from Phase 3 is committed or pushed yet.
 
 ## Confirmed decisions
 - [x] Windows 11
@@ -66,7 +66,7 @@ Resolved during Phase 0 and no longer OPEN: installed tool versions and local/re
 
 ## Phase 2 – proposed architecture (2026-12-07)
 
-Documented in `PROJECT_ARCHITECTURE.md`. Status: **PROPOSED**, awaiting review; no code, model, or migration exists.
+Documented in `PROJECT_ARCHITECTURE.md`. Status: **APPROVED** by the user on 2026-12-07 as the Phase 2 baseline; assumption A1 was explicitly confirmed. The document remains the design reference for Phase 3 onward.
 
 - 15 Django apps with an acyclic dependency graph: `core`, `branches`, `accounts`, `academics`, `students`, `teachers`, `grades`, `attendance`, `exams`, `timetable`, `communication`, `audit`, `reporting`, `backups`, `dashboard`.
 - Custom `User` with four roles and `branch` scope; three-layer branch isolation (queryset, service predicates, scoped views) plus direct `branch_id` columns and tests.
@@ -77,14 +77,41 @@ Documented in `PROJECT_ARCHITECTURE.md`. Status: **PROPOSED**, awaiting review; 
 - Six architecture assumptions (A1–A6) are explicitly labelled as proposals to confirm.
 - Acceptance criteria for Phase 2 are listed in the document.
 
+## Phase 3 – Django foundation (in progress, 2026-12-07)
+
+Created locally but **not committed or pushed**:
+- `manage.py`, `iki_school/` project package, and split settings: `base.py`, `development.py`, `production.py`, `testing.py`.
+- `requirements.txt` pins `Django==5.2.20`, `django-environ==0.14.0`, `psycopg==3.3.9`, `psycopg-binary==3.3.9`.
+- `.env.example` with placeholders only. A local `.env` was created for development and is Git-ignored; no secret was written to the repository or chat. The untracked `PostgreSQL-password.txt` file was added to `.gitignore` and left untouched.
+- `core` app: shared `Role`/`Theme` choices, branch-scoped queryset base, and server-side capability predicates.
+- `branches` app: `Branch` model with global unique `code`, active flag, timestamps, `.active()` and `.for_user()` querysets, and Super-Admin-only admin.
+- `accounts` app: custom `User` (four roles, nullable branch, password lifecycle, language/theme preferences), case-insensitive unique email constraint, role/branch check constraint, custom manager, username-or-email authentication backend, `LoginEvent`, and admin scoping.
+- Initial migrations: `branches/migrations/0001_initial.py` and `accounts/migrations/0001_initial.py`.
+
+**Verified**
+- `manage.py check` → `System check identified no issues (0 silenced).`
+- `makemigrations branches accounts` → generated the two initial migrations; `makemigrations --check --dry-run` → `No changes detected`.
+- `manage.py test --settings=iki_school.settings.testing` → **16 tests passed** on an isolated in-memory SQLite database.
+- Tests cover: Super Admin branch visibility, branch isolation for admin/teacher/student, anonymous denial, role/branch constraints, case-insensitive email uniqueness, username/email authentication, rejection of wrong passwords, login-event storage, and capability predicates.
+- Negative security test: `DJANGO_SETTINGS_MODULE=iki_school.settings.production manage.py check` refuses to start with `ImproperlyConfigured: DJANGO_SECRET_KEY must be set in production.`
+- Local PostgreSQL 18.7 used with an ignored `.env`; `manage.py migrate` applied all migrations to `iki_school_dev` successfully (`branches.0001_initial` and `accounts.0001_initial` shown as applied).
+- `manage.py sqlmigrate branches 0001` and `sqlmigrate accounts 0001` produced PostgreSQL DDL, including the unique branch code, the partial unique index `accounts_user_email_ci_unique` on `LOWER(email)`, the check constraint `accounts_user_role_branch_consistency`, foreign keys, and login-event indexes.
+- `manage.py test` on PostgreSQL created a temporary test database, ran **16 tests**, reported `OK` in 9.731s, and destroyed the test database.
+- Direct PostgreSQL catalog inspection confirmed the 12 project tables, the role/branch check constraint, unique constraints, foreign keys, and all expected indexes; server reported `PostgreSQL 18.7`.
+- `manage.py check` after migration → `System check identified no issues (0 silenced).`
+
+**Not yet verified**
+- No business module, view, template, or PWA asset exists yet.
+- Production settings with real secrets/hosts, HTTPS, backup/restore, and deployment have not been exercised.
+- Phase 3 files are not committed or pushed; no authorization for that has been given yet.
+
 ## Verified implementation status
-No application feature has been implemented. There is no Django project, `manage.py`, app code, migration, or project database. Only documentation and repository safety work exists so far.
+The Django project skeleton and the first two apps (`branches`, `accounts`) exist and their schema is created and verified in local PostgreSQL `iki_school_dev`. No business feature is implemented. Only documentation, repository safety, the approved architecture, and the Phase 3 foundation exist so far.
 
 ## Immediate next steps
-1. User reviews `PROJECT_ARCHITECTURE.md`, especially assumptions A1–A6 and the permissions matrix.
-2. Confirm or adjust the assumptions that affect the data model, starting with A1 (institution-wide year/period/level).
-3. After approval, Phase 3: create the Django project, configure PostgreSQL and `.env.example`, security settings, and initial `branches`/`accounts` migrations.
-4. Do not implement business modules until Phase 3 is verified.
+1. Ask the user for authorization to commit and push Phase 3. Never stage `.env`, `.env.*` other than `.env.example`, `PostgreSQL-password.txt`, or any secret/personal/backup file.
+2. After approval, commit and push the Phase 3 foundation.
+3. Do not implement business modules until the user confirms the next phase step.
 
 ## Open decisions (do not invent answers)
 1. Official complete list of Groupe iKi branches.
@@ -106,4 +133,5 @@ No application feature has been implemented. There is no Django project, `manage
 - 2026-12-06: Created initial project knowledge baseline from requirements discussed with user.
 - 2026-12-07: Completed and verified Phase 0 repository safety work; aligned local SHA-256 repository with GitHub, preserved original history and backup, hardened `.gitignore`, and pushed commit `0b1b4d4`. Recorded verified environment versions and open decisions.
 - 2026-12-07: Phase 1 requirements confirmation; read the master specification, agent instructions, progress tracker, and all 8 skill files. Recorded the approved scope and expanded the OPEN list to 14 items.
-- 2026-12-07: Phase 2 architecture proposed in `PROJECT_ARCHITECTURE.md` (app map, ERD, constraints, permissions matrix, route map, workflows, migration plan, acceptance criteria, assumptions A1–A6). No code created.
+- 2026-12-07: Phase 2 architecture approved by the user as the baseline; A1 explicitly confirmed. Phase 3 foundation created: Django project/settings, `.env.example`, `core`, `branches`, `accounts`, initial migrations, and 16 passing tests on isolated SQLite.
+- 2026-12-07: Phase 3 foundation verified against local PostgreSQL 18.7: migrations applied to `iki_school_dev`, generated SQL inspected, constraints/indexes confirmed in the catalog, and all 16 tests passed on PostgreSQL. No Phase 3 commit or push yet.

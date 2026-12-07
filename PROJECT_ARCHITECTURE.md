@@ -1,8 +1,6 @@
-# Groupe iKi – Proposed Architecture (Phase 2)
+# Groupe iKi – Architecture (Phase 2)
 
-**Status:** PROPOSED — awaiting user review. No Django project, model, migration, or application code has been created.
-
-This document is the design baseline for Phase 3 onward. Anything marked `OPEN` is not an approved decision; the implementation must not silently choose one.
+**Status:** APPROVED by the user on 2026-12-07 as the baseline for Phase 3 onward. The Phase 3 Django foundation now exists; anything marked `OPEN` is still not an approved decision and the implementation must not silently choose one.
 
 ---
 
