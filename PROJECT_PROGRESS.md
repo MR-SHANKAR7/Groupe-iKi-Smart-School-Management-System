@@ -1,7 +1,7 @@
 # Project Progress – Groupe iKi PFE
 
 **Last updated:** 2026-12-07  
-**Current phase:** Phase 0 complete and pushed. Phase 1 (requirements and documentation) not yet started.
+**Current phase:** Phase 0 complete and pushed. Phase 1 (requirements and documentation) complete, awaiting user confirmation. Phase 2 not started.
 
 ## Confirmed decisions
 - [x] Windows 11
@@ -42,6 +42,28 @@
 - Line endings: remote blobs are LF; a Windows clone checked out CRLF because of global `core.autocrlf=true`. Content is identical after ignoring trailing CR, so no line-ending normalization commit was made.
 - Authentication used Git Credential Manager device-code flow; no credentials were stored in the repository or in documentation.
 
+## Phase 1 – requirements confirmation (2026-12-07)
+
+Documents read and applied: `PROJECT_MASTER_SPEC.md`, `AGENT_INSTRUCTIONS.md`, `PROJECT_PROGRESS.md`, and all 8 skill files in `Skills/`.
+
+Scope confirmed from the approved baseline:
+- One institution (Groupe iKi) with multiple branches; not multi-tenant SaaS. Roles: Super Admin, branch Admin, Teacher/Trainer, Student. No parent accounts and no public self-registration.
+- Server-side role and branch isolation on every relevant query and action; cross-branch visibility only for Super Admin.
+- Configurable academic structure: branch, academic year, periods, filière/specialization, level, class, subject, coefficients, assessment weights, passing threshold, mentions. Matricule is manually entered and globally unique. History is preserved on progression and transfer.
+- Grades: individual, bulk, and Excel import with preview/validation; workflow `Brouillon` → `En attente de validation` → `À corriger` → `Validée` → `Publiée`; old/new values audited; automatic weighted averages and mentions; no student or class ranking.
+- Attendance: once per class per day, teacher marks absentees only, duplicate prevention, PDF/image justifications reviewed by branch Admin.
+- Exams, rooms, and weekly timetable with room/teacher/class conflict prevention.
+- Announcements, in-app notifications, conditional push notifications; payment deadline reminders only, with no payment data, balances, receipts, or financial reports.
+- Reports and archives: individual student, results, absence, and branch comparison; PDF/Excel exports; historical years retained.
+- Role-based dashboards; central branch comparison dashboard for Super Admin only; global search scoped by branch/permission.
+- Audit log and login history for administrators only, scoped by branch; never exposed to teachers or students.
+- Daily automatic plus manual backup to the director's computer only, with queue/retry and failure alerts; restore tested before release.
+- Approved uploads only: profile photos and absence justification PDFs/images. No general student document library.
+- French default with LTR, Arabic with RTL, light theme default plus dark option, responsive desktop/tablet/mobile, installable PWA.
+- Public GitHub repository, MIT License, `.env.example` placeholders only, synthetic data for development.
+
+Resolved during Phase 0 and no longer OPEN: installed tool versions and local/remote Git alignment. No application code was written in Phase 1.
+
 ## Verified implementation status
 No application feature has been implemented. There is no Django project, `manage.py`, app code, migration, or project database. Only documentation and repository safety work exists so far.
 
@@ -65,7 +87,9 @@ No application feature has been implemented. There is no Django project, `manage
 11. Payment reminder schedule (reminders only — no financial management).
 12. Detailed scope of aggregate reports and archives.
 13. Privacy and legal approvals required before using real student data.
+14. Repository ownership/maintainer details and final public README content.
 
 ## Change log
 - 2026-12-06: Created initial project knowledge baseline from requirements discussed with user.
 - 2026-12-07: Completed and verified Phase 0 repository safety work; aligned local SHA-256 repository with GitHub, preserved original history and backup, hardened `.gitignore`, and pushed commit `0b1b4d4`. Recorded verified environment versions and open decisions.
+- 2026-12-07: Phase 1 requirements confirmation; read the master specification, agent instructions, progress tracker, and all 8 skill files. Recorded the approved scope and expanded the OPEN list to 14 items.
